@@ -43,6 +43,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.sunckist.tvhome.R
 import io.github.sunckist.tvhome.apps.TvApp
+import io.github.sunckist.tvhome.apps.cachedTvApps
 import io.github.sunckist.tvhome.apps.loadTvApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,7 +51,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun HomeScreen(refreshKey: Int, shownApps: List<String>, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
-    val apps by produceState<List<TvApp>?>(initialValue = null, refreshKey, shownApps) {
+    // Show the apps as last loaded right away, then check for installs and updates.
+    val apps by produceState(initialValue = cachedTvApps(shownApps), refreshKey, shownApps) {
+        value = cachedTvApps(shownApps) ?: value
         value = withContext(Dispatchers.IO) { loadTvApps(context, shownApps) }
     }
 

@@ -17,7 +17,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Debug builds run Compose noticeably slower, so use this build on the TV.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // A personal app that's never published: the debug key lets it replace a debug install.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

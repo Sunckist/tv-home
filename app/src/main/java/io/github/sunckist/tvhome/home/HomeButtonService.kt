@@ -11,6 +11,8 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import io.github.sunckist.tvhome.MainActivity
+import io.github.sunckist.tvhome.apps.loadAllTvApps
+import kotlin.concurrent.thread
 
 /**
  * Makes TV Home act as the home screen: the remote's Home button opens it, and so does
@@ -37,6 +39,9 @@ class HomeButtonService : AccessibilityService() {
     override fun onServiceConnected() {
         systemHome = findSystemHome()
         registerReceiver(screenOnReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+
+        // Render the app banners ahead of time so the home screen shows them right away.
+        thread(name = "preload-apps") { loadAllTvApps(applicationContext) }
 
         // The service also connects after an app update or when it's switched on in
         // Settings; only take over the screen when this is part of starting the TV.
