@@ -15,8 +15,10 @@ kugghjulet uppe till höger.
    ```
 3. Installera:
    ```
-   ./gradlew installDebug
+   ./gradlew installRelease
    ```
+   Release-bygget är optimerat och märkbart snabbare än `installDebug`. Båda
+   signeras med samma debug-nyckel, så de kan ersätta varandra.
 
 Appen hamnar bland tv:ns appar som "TV Home".
 

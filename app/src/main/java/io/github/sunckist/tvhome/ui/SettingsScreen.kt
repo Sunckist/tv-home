@@ -48,6 +48,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.sunckist.tvhome.R
 import io.github.sunckist.tvhome.apps.TvApp
+import io.github.sunckist.tvhome.apps.cachedAllTvApps
 import io.github.sunckist.tvhome.apps.loadAllTvApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -62,7 +63,7 @@ fun SettingsScreen(
     BackHandler(onBack = onDone)
 
     val context = LocalContext.current
-    val allApps by produceState<List<TvApp>?>(initialValue = null) {
+    val allApps by produceState(initialValue = cachedAllTvApps()) {
         value = withContext(Dispatchers.IO) { loadAllTvApps(context) }
     }
 
