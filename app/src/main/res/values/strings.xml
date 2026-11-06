@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Home</string>
+    <string name="apps_title">Appar</string>
+    <string name="loading">Laddar appar…</string>
+    <string name="no_apps">Inga appar hittades</string>
+</resources>
