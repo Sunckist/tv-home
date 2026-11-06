@@ -8,11 +8,15 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
-    <!-- Lets us see the other TV apps installed on the device. -->
+    <!-- Lets us see the other TV apps installed on the device, and the system's home screen. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
         </intent>
     </queries>
 
