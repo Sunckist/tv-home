@@ -2,6 +2,7 @@ package io.github.sunckist.tvhome
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,6 +17,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // This is the home screen, so Back has nowhere to go.
+        onBackPressedDispatcher.addCallback(this) {}
         setContent {
             TvHomeTheme {
                 HomeScreen(refreshKey = resumeCount)

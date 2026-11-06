@@ -4,4 +4,6 @@
     <string name="apps_title">Appar</string>
     <string name="loading">Laddar appar…</string>
     <string name="no_apps">Inga appar hittades</string>
+    <string name="home_button_service_label">TV Home – Home-knappen</string>
+    <string name="home_button_service_description">Gör att Home-knappen på fjärrkontrollen öppnar TV Home i stället för Googles hemskärm. Stäng av tjänsten för att få tillbaka den vanliga hemskärmen.</string>
 </resources>
