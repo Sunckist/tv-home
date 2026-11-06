@@ -18,15 +18,26 @@ data class TvApp(
     val launchIntent: Intent,
 )
 
-/** Lists the apps that show up in the TV's own app list, sorted by name. Slow: call off the main thread. */
+/** The apps shown on the home screen, in display order. Apps that aren't installed are skipped. */
+private val SHOWN_APPS = listOf(
+    "com.netflix.ninja", // Netflix
+    "se.svt.android.svtplay", // SVT Play
+    "com.upst.hayu", // Hayu
+    "com.disney.disneyplus", // Disney+
+    "com.amazon.amazonvideo.livingroom", // Prime Video
+    "com.google.android.youtube.tv", // YouTube
+)
+
+/** Lists the installed apps from [SHOWN_APPS], in that order. Slow: call off the main thread. */
 fun loadTvApps(context: Context): List<TvApp> {
     val pm = context.packageManager
     val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
 
     return pm.queryLeanbackActivities(query)
-        .filter { it.activityInfo.packageName != context.packageName }
+        .filter { it.activityInfo.packageName in SHOWN_APPS }
+        .distinctBy { it.activityInfo.packageName }
+        .sortedBy { SHOWN_APPS.indexOf(it.activityInfo.packageName) }
         .map { it.toTvApp(pm) }
-        .sortedBy { it.label.lowercase() }
 }
 
 @Suppress("DEPRECATION")

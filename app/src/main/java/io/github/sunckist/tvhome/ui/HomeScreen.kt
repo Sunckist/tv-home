@@ -61,13 +61,13 @@ fun HomeScreen(refreshKey: Int) {
             .fillMaxSize()
             .background(backgroundBrush),
     ) {
-        // TVs may crop the edges (overscan), so keep content inside a safe margin.
-        Column(Modifier.padding(horizontal = 48.dp, vertical = 32.dp)) {
-            Clock()
+        Column(Modifier.padding(vertical = 32.dp)) {
+            Clock(Modifier.padding(horizontal = SAFE_MARGIN))
             Spacer(Modifier.weight(1f))
             Text(
                 text = stringResource(R.string.apps_title),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = SAFE_MARGIN),
             )
             Spacer(Modifier.height(12.dp))
             when (val list = apps) {
@@ -84,7 +84,9 @@ private fun StatusText(text: String) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.height(CARD_HEIGHT_WITH_LABEL),
+        modifier = Modifier
+            .padding(horizontal = SAFE_MARGIN)
+            .height(CARD_HEIGHT_WITH_LABEL),
     )
 }
 
@@ -93,10 +95,11 @@ private fun AppRow(apps: List<TvApp>) {
     val context = LocalContext.current
     val firstCard = remember { FocusRequester() }
 
+    // The row spans the full screen width so a focused, enlarged card is never clipped;
+    // the safe margin is applied inside the row instead.
     LazyRow(
-        // Room for the focused card to grow without being clipped.
-        contentPadding = PaddingValues(vertical = 12.dp, horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(vertical = 12.dp, horizontal = SAFE_MARGIN),
+        horizontalArrangement = Arrangement.spacedBy(CARD_SPACING),
     ) {
         itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
             val modifier = if (index == 0) Modifier.focusRequester(firstCard) else Modifier
@@ -144,15 +147,15 @@ private fun AppCard(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Un
                     Image(
                         bitmap = app.image,
                         contentDescription = app.label,
-                        modifier = Modifier.size(64.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = app.label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -160,5 +163,9 @@ private fun AppCard(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Un
     }
 }
 
-private val CARD_WIDTH = 220.dp
-private val CARD_HEIGHT_WITH_LABEL = 160.dp
+// TVs may crop the screen edges (overscan), so keep content this far in from the sides.
+private val SAFE_MARGIN = 48.dp
+// Sized so six cards fit across a 1080p TV screen (960 dp wide) inside the safe margins.
+private val CARD_WIDTH = 128.dp
+private val CARD_SPACING = 18.dp
+private val CARD_HEIGHT_WITH_LABEL = 110.dp
