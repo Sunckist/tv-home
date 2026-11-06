@@ -39,16 +39,16 @@ fun Clock(modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(
             text = now.format(timeFormat),
-            style = MaterialTheme.typography.displaySmall.copy(shadow = TextShadow),
+            style = MaterialTheme.typography.headlineMedium.copy(shadow = TextShadow),
             fontWeight = FontWeight.Light,
         )
         Text(
             text = date,
-            style = MaterialTheme.typography.titleMedium.copy(shadow = TextShadow),
+            style = MaterialTheme.typography.titleSmall.copy(shadow = TextShadow),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         )
     }
 }
 
 // Keeps the text readable over bright slideshow photos.
-private val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 2f), blurRadius = 12f)
+private val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 1f), blurRadius = 6f)
