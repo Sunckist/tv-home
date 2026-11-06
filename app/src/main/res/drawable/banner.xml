@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: a simple house on a dark blue background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#FF13233A"
+        android:pathData="M0,0h320v180h-320z" />
+    <path
+        android:fillColor="#FFF2B84B"
+        android:pathData="M160,38L212,82L200,82L200,142L120,142L120,82L108,82Z" />
+    <path
+        android:fillColor="#FF13233A"
+        android:pathData="M148,104h24v38h-24z" />
+</vector>

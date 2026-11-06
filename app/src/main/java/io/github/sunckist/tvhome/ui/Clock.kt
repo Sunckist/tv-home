@@ -1,0 +1,48 @@
+package io.github.sunckist.tvhome.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+
+@Composable
+fun Clock(modifier: Modifier = Modifier) {
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            // Wake on the next whole second so the minute flips on time.
+            delay(1000 - System.currentTimeMillis() % 1000)
+            now = LocalDateTime.now()
+        }
+    }
+
+    val locale = Locale.getDefault()
+    val date = now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+        .replaceFirstChar { it.titlecase(locale) }
+
+    Column(modifier) {
+        Text(
+            text = now.format(timeFormat),
+            style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.Light,
+        )
+        Text(
+            text = date,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
