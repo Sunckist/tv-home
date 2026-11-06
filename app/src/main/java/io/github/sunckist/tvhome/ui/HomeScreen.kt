@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -45,6 +48,7 @@ import io.github.sunckist.tvhome.R
 import io.github.sunckist.tvhome.apps.TvApp
 import io.github.sunckist.tvhome.apps.cachedTvApps
 import io.github.sunckist.tvhome.apps.loadTvApps
+import io.github.sunckist.tvhome.photos.PhotoLibrary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,11 +61,23 @@ fun HomeScreen(refreshKey: Int, shownApps: List<String>, onOpenSettings: () -> U
         value = withContext(Dispatchers.IO) { loadTvApps(context, shownApps) }
     }
 
+    val photos by PhotoLibrary.photos.collectAsState()
+    LaunchedEffect(refreshKey) { PhotoLibrary.refresh(context) }
+
     Box(
         Modifier
             .fillMaxSize()
             .background(BackgroundBrush),
     ) {
+        if (photos.isNotEmpty()) {
+            Slideshow(photos, Modifier.fillMaxSize())
+            // Darkens the top and bottom so the clock and apps stay readable on any photo.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(PhotoScrim),
+            )
+        }
         Column(Modifier.padding(vertical = 32.dp)) {
             Row(
                 modifier = Modifier
@@ -191,6 +207,14 @@ internal fun AppImage(app: TvApp, modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val PhotoScrim = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.65f),
+    0.2f to Color.Black.copy(alpha = 0.4f),
+    0.4f to Color.Transparent,
+    0.55f to Color.Transparent,
+    1f to Color.Black.copy(alpha = 0.8f),
+)
 
 // Sized so six cards fit across a 1080p TV screen (960 dp wide) inside the safe margins.
 private val CARD_WIDTH = 128.dp

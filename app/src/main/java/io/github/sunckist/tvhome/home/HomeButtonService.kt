@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import io.github.sunckist.tvhome.MainActivity
 import io.github.sunckist.tvhome.apps.loadAllTvApps
+import io.github.sunckist.tvhome.photos.PhotoLibrary
 import kotlin.concurrent.thread
 
 /**
@@ -42,6 +43,7 @@ class HomeButtonService : AccessibilityService() {
 
         // Render the app banners ahead of time so the home screen shows them right away.
         thread(name = "preload-apps") { loadAllTvApps(applicationContext) }
+        PhotoLibrary.refresh(this)
 
         // The service also connects after an app update or when it's switched on in
         // Settings; only take over the screen when this is part of starting the TV.
