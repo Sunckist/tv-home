@@ -2,7 +2,8 @@
 
 En egen hemskärm för Google TV (testad på TCL, Android TV 14). Byggd med Kotlin och Jetpack Compose for TV.
 
-Just nu visar den en klocka och en rad med installerade appar.
+Den visar en klocka och en rad med de appar du valt. Välj appar och ordning via
+kugghjulet uppe till höger.
 
 ## Bygga och installera
 

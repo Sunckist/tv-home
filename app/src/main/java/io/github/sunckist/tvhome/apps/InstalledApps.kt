@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
+import java.text.Collator
 
 data class TvApp(
     val packageName: String,
@@ -18,31 +19,30 @@ data class TvApp(
     val launchIntent: Intent,
 )
 
-/** The apps shown on the home screen, in display order. Apps that aren't installed are skipped. */
-private val SHOWN_APPS = listOf(
-    "com.netflix.ninja", // Netflix
-    "se.svt.android.svtplay", // SVT Play
-    "com.upst.hayu", // Hayu
-    "com.disney.disneyplus", // Disney+
-    "com.amazon.amazonvideo.livingroom", // Prime Video
-    "com.google.android.youtube.tv", // YouTube
-)
+// Both loaders are slow (they render every banner): call them off the main thread.
 
-/** Lists the installed apps from [SHOWN_APPS], in that order. Slow: call off the main thread. */
-fun loadTvApps(context: Context): List<TvApp> {
-    val pm = context.packageManager
-    val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+/** The installed apps among [packageNames], in that order. */
+fun loadTvApps(context: Context, packageNames: List<String>): List<TvApp> =
+    queryTvApps(context)
+        .filter { it.activityInfo.packageName in packageNames }
+        .sortedBy { packageNames.indexOf(it.activityInfo.packageName) }
+        .map { it.toTvApp(context.packageManager) }
 
-    return pm.queryLeanbackActivities(query)
-        .filter { it.activityInfo.packageName in SHOWN_APPS }
-        .distinctBy { it.activityInfo.packageName }
-        .sortedBy { SHOWN_APPS.indexOf(it.activityInfo.packageName) }
-        .map { it.toTvApp(pm) }
+/** Every app in the TV's own app list, sorted by name in the TV's language. */
+fun loadAllTvApps(context: Context): List<TvApp> {
+    val collator = Collator.getInstance()
+    return queryTvApps(context)
+        .map { it.toTvApp(context.packageManager) }
+        .sortedWith(compareBy(collator) { it.label })
 }
 
-@Suppress("DEPRECATION")
-private fun PackageManager.queryLeanbackActivities(intent: Intent): List<ResolveInfo> =
-    queryIntentActivities(intent, 0)
+private fun queryTvApps(context: Context): List<ResolveInfo> {
+    val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+    @Suppress("DEPRECATION")
+    return context.packageManager.queryIntentActivities(query, 0)
+        .filter { it.activityInfo.packageName != context.packageName }
+        .distinctBy { it.activityInfo.packageName }
+}
 
 private fun ResolveInfo.toTvApp(pm: PackageManager): TvApp {
     val info = activityInfo
