@@ -22,8 +22,9 @@ Appen hamnar bland tv:ns appar som "TV Home".
 ## Göra den till hemskärm
 
 Google TV saknar inställning för att byta hemskärm. I stället fångar en
-tillgänglighetstjänst i appen Home-knappen och öppnar TV Home. Googles
-hemskärm finns kvar och kommer tillbaka om tjänsten stängs av.
+tillgänglighetstjänst i appen Home-knappen och öppnar TV Home. Samma tjänst
+öppnar TV Home när tv:n startar, både vid kallstart och när den vaknar ur
+standby. Googles hemskärm finns kvar och kommer tillbaka om tjänsten stängs av.
 
 Engångssteg efter första installationen:
 
