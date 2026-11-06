@@ -18,3 +18,26 @@ Just nu visar den en klocka och en rad med installerade appar.
    ```
 
 Appen hamnar bland tv:ns appar som "TV Home".
+
+## Göra den till hemskärm
+
+Google TV saknar inställning för att byta hemskärm. I stället fångar en
+tillgänglighetstjänst i appen Home-knappen och öppnar TV Home. Googles
+hemskärm finns kvar och kommer tillbaka om tjänsten stängs av.
+
+Engångssteg efter första installationen:
+
+```
+# TCL blockerar appar som inte får autostarta (samma som "Autostart" i appen Guard)
+adb shell appops set io.github.sunckist.tvhome AUTO_START allow
+
+# Slå på tjänsten (eller: Inställningar → Tillgänglighet → "TV Home – Home-knappen")
+adb shell settings put secure enabled_accessibility_services io.github.sunckist.tvhome/io.github.sunckist.tvhome.home.HomeButtonService
+adb shell settings put secure accessibility_enabled 1
+```
+
+Kommandot `settings put` ersätter listan över påslagna tillgänglighetstjänster.
+Har du andra tjänster påslagna, lägg till TV Home i listan i stället (separera med `:`).
+
+Simulerade knapptryck (`adb shell input keyevent`) går inte via tjänsten, så testa
+Home-knappen med den riktiga fjärrkontrollen.
