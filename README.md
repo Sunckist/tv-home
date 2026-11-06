@@ -22,6 +22,26 @@ kugghjulet uppe till höger.
 
 Appen hamnar bland tv:ns appar som "TV Home".
 
+## Bildspel från Google Drive
+
+Hemskärmen kan visa ett bildspel i bakgrunden med bilderna i en eller flera
+Drive-mappar. Tv:n läser mapparna med ett tjänstekonto i Google Cloud, så den
+behöver aldrig logga in och ser bara det du delar med kontot.
+
+1. Skapa ett projekt på [console.cloud.google.com](https://console.cloud.google.com)
+   och slå på **Google Drive API** under APIs & Services → Library.
+2. Skapa ett tjänstekonto under IAM & Admin → Service Accounts (inga roller behövs).
+   Skapa en nyckel för det under Keys → Add key → JSON.
+3. Spara nyckeln som `app/src/main/assets/drive-service-account.json`. Filen är
+   gitignorerad och får aldrig checkas in.
+4. Dela Drive-mappen som Läsare med tjänstekontots e-postadress (`client_email`
+   i nyckelfilen). Dela flera mappar om du vill ha flera album.
+5. Bygg och installera appen igen.
+
+Lägg till bilder genom att dela dem till mappen, till exempel från Google Photos
+med Dela → Drive. Tv:n hämtar ändringar högst var 15:e minut när hemskärmen visas
+och sparar bilderna nedskalade, så bildspelet fungerar även utan nät.
+
 ## Göra den till hemskärm
 
 Google TV saknar inställning för att byta hemskärm. I stället fångar en
