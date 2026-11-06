@@ -1,9 +1,11 @@
 package io.github.sunckist.tvhome.ui
 
 import android.content.ActivityNotFoundException
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,15 +30,17 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
@@ -95,12 +100,6 @@ fun HomeScreen(refreshKey: Int, shownApps: List<String>, onOpenSettings: () -> U
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.apps_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = SAFE_MARGIN),
-            )
-            Spacer(Modifier.height(12.dp))
             when (val list = apps) {
                 null -> StatusText(stringResource(R.string.loading))
                 emptyList<TvApp>() -> StatusText(stringResource(R.string.no_apps))
@@ -117,7 +116,7 @@ private fun StatusText(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .padding(horizontal = SAFE_MARGIN)
-            .height(CARD_HEIGHT_WITH_LABEL),
+            .height(CARD_HEIGHT),
     )
 }
 
@@ -127,10 +126,11 @@ private fun AppRow(apps: List<TvApp>) {
     val firstCard = remember { FocusRequester() }
 
     // The row spans the full screen width so a focused, enlarged card is never clipped;
-    // the safe margin is applied inside the row instead.
+    // the safe margin is applied inside the row instead. The cards are centred while they fit.
     LazyRow(
-        contentPadding = PaddingValues(vertical = 12.dp, horizontal = SAFE_MARGIN),
-        horizontalArrangement = Arrangement.spacedBy(CARD_SPACING),
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(vertical = 16.dp, horizontal = SAFE_MARGIN),
+        horizontalArrangement = Arrangement.spacedBy(CARD_SPACING, Alignment.CenterHorizontally),
     ) {
         itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
             val modifier = if (index == 0) Modifier.focusRequester(firstCard) else Modifier
@@ -158,27 +158,30 @@ private fun AppCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Column(Modifier.width(CARD_WIDTH)) {
-        Card(
-            onClick = onClick,
-            modifier = modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f),
-            scale = CardDefaults.scale(focusedScale = 1.1f),
-            border = CardDefaults.border(
-                focusedBorder = Border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface)),
-            ),
-        ) {
-            AppImage(app, Modifier.fillMaxSize())
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = app.label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    // The focused card stands out by size rather than a border, which would disappear
+    // against white banners such as Netflix's. The card is scaled here instead of by Card
+    // itself, so its shadow grows along with it.
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val scale by animateFloatAsState(if (isFocused) FOCUSED_SCALE else 1f, label = "cardScale")
+
+    Card(
+        onClick = onClick,
+        interactionSource = interactionSource,
+        modifier = modifier
+            .width(CARD_WIDTH)
+            .aspectRatio(16f / 9f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            // Sets the cards apart from bright slideshow photos.
+            .dropShadow(CardShape, Shadow(radius = 16.dp, color = Color.Black.copy(alpha = 0.6f))),
+        shape = CardDefaults.shape(CardShape),
+        scale = CardDefaults.scale(focusedScale = 1f),
+        border = CardDefaults.border(focusedBorder = Border.None),
+    ) {
+        AppImage(app, Modifier.fillMaxSize())
     }
 }
 
@@ -216,7 +219,9 @@ private val PhotoScrim = Brush.verticalGradient(
     1f to Color.Black.copy(alpha = 0.8f),
 )
 
-// Sized so six cards fit across a 1080p TV screen (960 dp wide) inside the safe margins.
-private val CARD_WIDTH = 128.dp
-private val CARD_SPACING = 18.dp
-private val CARD_HEIGHT_WITH_LABEL = 110.dp
+// Spaced so a focused card doesn't overlap its neighbours.
+private val CARD_WIDTH = 104.dp
+private val CARD_SPACING = 16.dp
+private val CARD_HEIGHT = CARD_WIDTH * 9 / 16
+private const val FOCUSED_SCALE = 1.2f
+private val CardShape = RoundedCornerShape(8.dp)

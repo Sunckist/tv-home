@@ -39,12 +39,12 @@ fun Clock(modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(
             text = now.format(timeFormat),
-            style = MaterialTheme.typography.displayLarge.copy(shadow = TextShadow),
+            style = MaterialTheme.typography.displaySmall.copy(shadow = TextShadow),
             fontWeight = FontWeight.Light,
         )
         Text(
             text = date,
-            style = MaterialTheme.typography.titleLarge.copy(shadow = TextShadow),
+            style = MaterialTheme.typography.titleMedium.copy(shadow = TextShadow),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         )
     }
