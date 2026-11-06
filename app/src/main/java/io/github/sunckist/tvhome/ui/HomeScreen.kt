@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,16 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.IconButton
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.sunckist.tvhome.R
@@ -45,24 +47,34 @@ import io.github.sunckist.tvhome.apps.loadTvApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val backgroundBrush = Brush.verticalGradient(
-    listOf(Color(0xFF13233A), Color(0xFF070B12)),
-)
-
 @Composable
-fun HomeScreen(refreshKey: Int) {
+fun HomeScreen(refreshKey: Int, shownApps: List<String>, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
-    val apps by produceState<List<TvApp>?>(initialValue = null, refreshKey) {
-        value = withContext(Dispatchers.IO) { loadTvApps(context) }
+    val apps by produceState<List<TvApp>?>(initialValue = null, refreshKey, shownApps) {
+        value = withContext(Dispatchers.IO) { loadTvApps(context, shownApps) }
     }
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(backgroundBrush),
+            .background(BackgroundBrush),
     ) {
         Column(Modifier.padding(vertical = 32.dp)) {
-            Clock(Modifier.padding(horizontal = SAFE_MARGIN))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = SAFE_MARGIN),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Clock()
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings),
+                        contentDescription = stringResource(R.string.settings_title),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
             Spacer(Modifier.weight(1f))
             Text(
                 text = stringResource(R.string.apps_title),
@@ -103,13 +115,17 @@ private fun AppRow(apps: List<TvApp>) {
     ) {
         itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
             val modifier = if (index == 0) Modifier.focusRequester(firstCard) else Modifier
-            AppCard(app, modifier) {
-                try {
-                    context.startActivity(app.launchIntent)
-                } catch (_: ActivityNotFoundException) {
-                    // The app was removed after the list was loaded; the next refresh drops it.
-                }
-            }
+            AppCard(
+                app = app,
+                modifier = modifier,
+                onClick = {
+                    try {
+                        context.startActivity(app.launchIntent)
+                    } catch (_: ActivityNotFoundException) {
+                        // The app was removed after the list was loaded; the next refresh drops it.
+                    }
+                },
+            )
             if (index == 0) {
                 LaunchedEffect(Unit) { firstCard.requestFocus() }
             }
@@ -118,7 +134,11 @@ private fun AppRow(apps: List<TvApp>) {
 }
 
 @Composable
-private fun AppCard(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun AppCard(
+    app: TvApp,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     Column(Modifier.width(CARD_WIDTH)) {
         Card(
             onClick = onClick,
@@ -130,27 +150,7 @@ private fun AppCard(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Un
                 focusedBorder = Border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface)),
             ),
         ) {
-            if (app.isBanner) {
-                Image(
-                    bitmap = app.image,
-                    contentDescription = app.label,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(
-                        bitmap = app.image,
-                        contentDescription = app.label,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-            }
+            AppImage(app, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(6.dp))
         Text(
@@ -163,8 +163,32 @@ private fun AppCard(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Un
     }
 }
 
-// TVs may crop the screen edges (overscan), so keep content this far in from the sides.
-private val SAFE_MARGIN = 48.dp
+/** The app's banner, or its icon centred on a plain background when it has no banner. */
+@Composable
+internal fun AppImage(app: TvApp, modifier: Modifier = Modifier) {
+    if (app.isBanner) {
+        Image(
+            bitmap = app.image,
+            contentDescription = app.label,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+        )
+    } else {
+        Box(
+            modifier.background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                bitmap = app.image,
+                contentDescription = app.label,
+                modifier = Modifier
+                    .fillMaxSize(0.6f)
+                    .aspectRatio(1f),
+            )
+        }
+    }
+}
+
 // Sized so six cards fit across a 1080p TV screen (960 dp wide) inside the safe margins.
 private val CARD_WIDTH = 128.dp
 private val CARD_SPACING = 18.dp
