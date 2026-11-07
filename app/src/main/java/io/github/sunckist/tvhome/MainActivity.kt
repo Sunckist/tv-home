@@ -8,20 +8,18 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import io.github.sunckist.tvhome.settings.AppSettings
 import io.github.sunckist.tvhome.ui.HomeScreen
-import io.github.sunckist.tvhome.ui.SettingsScreen
 import io.github.sunckist.tvhome.ui.TvHomeTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    // Bumped on every resume so the app list picks up installs and uninstalls.
-    private var resumeCount by mutableIntStateOf(0)
-    private var showSettings by mutableStateOf(false)
+    // Bumped on every resume and Home press, so the app list picks up installs and
+    // uninstalls and the home screen leaves editing.
+    private var refreshKey by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,31 +34,22 @@ class MainActivity : ComponentActivity() {
                 val shownApps = settings.shownApps.collectAsState(initial = null).value
                     ?: return@TvHomeTheme
 
-                if (showSettings) {
-                    SettingsScreen(
-                        shownApps = shownApps,
-                        onShownAppsChange = { scope.launch { settings.setShownApps(it) } },
-                        onDone = { showSettings = false },
-                    )
-                } else {
-                    HomeScreen(
-                        refreshKey = resumeCount,
-                        shownApps = shownApps,
-                        onOpenSettings = { showSettings = true },
-                    )
-                }
+                HomeScreen(
+                    refreshKey = refreshKey,
+                    shownApps = shownApps,
+                    onShownAppsChange = { scope.launch { settings.setShownApps(it) } },
+                )
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        resumeCount++
+        refreshKey++
     }
 
-    // The Home button always lands on the home screen, even from settings.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        showSettings = false
+        refreshKey++
     }
 }
