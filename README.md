@@ -2,8 +2,14 @@
 
 En egen hemskärm för Google TV (testad på TCL, Android TV 14). Byggd med Kotlin och Jetpack Compose for TV.
 
-Den visar en klocka och en rad med de appar du valt. Välj appar och ordning via
-kugghjulet uppe till höger.
+Den visar en klocka och de appar du valt, högst sex per rad. Under apparna finns
+ett dolt kugghjul: första nedåtpilen från nedersta raden visar det, den andra
+markerar det (uppåtpil eller Tillbaka döljer det igen). Det öppnar redigeringsläget:
+OK lyfter en app, vänster och höger flyttar den, OK släpper den och Tillbaka ångrar
+flytten. Nedåtpil väljer papperskorgen under den lyfta appen, och OK tar då bort
+appen (efter en fråga). +-kortet lägger till en
+app från listan över installerade appar. Bakåtpilen längst ner, eller Tillbaka,
+avslutar redigeringen.
 
 ## Bygga och installera
 

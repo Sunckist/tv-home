@@ -2,16 +2,16 @@
 <resources>
     <string name="app_name">TV Home</string>
     <string name="loading">Laddar appar…</string>
-    <string name="no_apps">Inga appar valda. Välj appar med kugghjulet uppe till höger.</string>
-    <string name="settings_title">Välj appar</string>
-    <string name="settings_help">Tryck OK på en app för att visa eller dölja den på hemskärmen.\n\nÄndra ordning med pilarna till höger om apparna.\n\nTryck Tillbaka när du är klar.</string>
-    <string name="settings_section_shown">På hemskärmen</string>
-    <string name="settings_section_hidden">Dolda</string>
-    <string name="settings_none_shown">Inga appar valda</string>
-    <string name="app_shown">Visas</string>
-    <string name="app_hidden">Dold</string>
-    <string name="move_up">Flytta upp</string>
-    <string name="move_down">Flytta ned</string>
+    <string name="no_apps">Inga appar valda. Tryck OK på + för att lägga till en app.</string>
+    <string name="edit_home">Redigera hemskärmen</string>
+    <string name="edit_title">Redigera appar</string>
+    <string name="done">Klar</string>
+    <string name="remove_app">Ta bort %1$s</string>
+    <string name="picker_title">Lägg till app</string>
+    <string name="picker_empty">Alla appar finns redan på hemskärmen.</string>
+    <string name="remove_question">Ta bort %1$s från hemskärmen?</string>
+    <string name="remove">Ta bort</string>
+    <string name="cancel">Avbryt</string>
     <string name="home_button_service_label">TV Home – Home-knappen</string>
     <string name="home_button_service_description">Gör att Home-knappen på fjärrkontrollen öppnar TV Home i stället för Googles hemskärm. Stäng av tjänsten för att få tillbaka den vanliga hemskärmen.</string>
 </resources>

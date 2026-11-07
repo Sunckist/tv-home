@@ -51,4 +51,4 @@ fun Clock(modifier: Modifier = Modifier) {
 }
 
 // Keeps the text readable over bright slideshow photos.
-private val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 1f), blurRadius = 6f)
+internal val TextShadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 1f), blurRadius = 6f)
