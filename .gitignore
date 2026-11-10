@@ -6,7 +6,7 @@ local.properties
 *.iml
 .idea/
 .DS_Store
-.claude/settings.local.json
+.claude/
 
 # Google service account key for the photo slideshow. Never commit it.
 app/src/main/assets/drive-service-account.json
