@@ -1,73 +1,74 @@
 # TV Home
 
-En egen hemskärm för Google TV (testad på TCL, Android TV 14). Byggd med Kotlin och Jetpack Compose for TV.
+A custom home screen for Google TV (tested on TCL, Android TV 14). Built with Kotlin and Jetpack Compose for TV.
 
-Den visar en klocka och de appar du valt, högst sex per rad. Under apparna finns
-ett dolt kugghjul: första nedåtpilen från nedersta raden visar det, den andra
-markerar det (uppåtpil eller Tillbaka döljer det igen). Det öppnar redigeringsläget:
-OK lyfter en app, vänster och höger flyttar den, OK släpper den och Tillbaka ångrar
-flytten. Nedåtpil väljer papperskorgen under den lyfta appen, och OK tar då bort
-appen (efter en fråga). +-kortet lägger till en
-app från listan över installerade appar. Bakåtpilen längst ner, eller Tillbaka,
-avslutar redigeringen.
+It shows a clock and the apps you have picked, at most six per row. Below the apps
+is a hidden gear: the first Down press from the bottom row reveals it, the second
+focuses it (Up or Back hides it again). It opens edit mode: OK picks up an app,
+Left and Right move it, OK drops it and Back undoes the move. Down selects the
+trash can below the picked-up app, and OK then removes the app (after asking).
+The + card adds an app from the list of installed apps. The back arrow at the
+bottom, or Back, exits edit mode.
 
-## Bygga och installera
+## Build and install
 
-1. Slå på utvecklarläge och trådlös felsökning på tv:n.
-2. Parkoppla och anslut:
+1. Turn on developer mode and wireless debugging on the TV.
+2. Pair and connect:
    ```
-   adb pair <tv-ip>:<parkopplingsport> <kod>
+   adb pair <tv-ip>:<pairing-port> <code>
    adb connect <tv-ip>:<port>
    ```
-3. Installera:
+3. Install:
    ```
    ./gradlew installRelease
    ```
-   Release-bygget är optimerat och märkbart snabbare än `installDebug`. Båda
-   signeras med samma debug-nyckel, så de kan ersätta varandra.
+   The release build is optimized and noticeably faster than `installDebug`. Both
+   are signed with the same debug key, so they can replace each other.
 
-Appen hamnar bland tv:ns appar som "TV Home".
+The app shows up among the TV's apps as "TV Home".
 
-## Bildspel från Google Drive
+## Slideshow from Google Drive
 
-Hemskärmen kan visa ett bildspel i bakgrunden med bilderna i en eller flera
-Drive-mappar. Tv:n läser mapparna med ett tjänstekonto i Google Cloud, så den
-behöver aldrig logga in och ser bara det du delar med kontot.
+The home screen can show a background slideshow of the pictures in one or more
+Drive folders. The TV reads the folders with a Google Cloud service account, so it
+never needs to sign in and only sees what you share with the account.
 
-1. Skapa ett projekt på [console.cloud.google.com](https://console.cloud.google.com)
-   och slå på **Google Drive API** under APIs & Services → Library.
-2. Skapa ett tjänstekonto under IAM & Admin → Service Accounts (inga roller behövs).
-   Skapa en nyckel för det under Keys → Add key → JSON.
-3. Spara nyckeln som `app/src/main/assets/drive-service-account.json`. Filen är
-   gitignorerad och får aldrig checkas in.
-4. Dela Drive-mappen som Läsare med tjänstekontots e-postadress (`client_email`
-   i nyckelfilen). Dela flera mappar om du vill ha flera album.
-5. Bygg och installera appen igen.
+1. Create a project at [console.cloud.google.com](https://console.cloud.google.com)
+   and enable the **Google Drive API** under APIs & Services → Library.
+2. Create a service account under IAM & Admin → Service Accounts (no roles needed).
+   Create a key for it under Keys → Add key → JSON.
+3. Save the key as `app/src/main/assets/drive-service-account.json`. The file is
+   gitignored and must never be committed.
+4. Share the Drive folder as Viewer with the service account's email address
+   (`client_email` in the key file). Share several folders for several albums.
+5. Build and install the app again.
 
-Lägg till bilder genom att dela dem till mappen, till exempel från Google Photos
-med Dela → Drive. Tv:n hämtar ändringar högst var 15:e minut när hemskärmen visas
-och sparar bilderna nedskalade, så bildspelet fungerar även utan nät.
+Add pictures by sharing them to the folder, for example from Google Photos with
+Share → Drive. The TV fetches changes at most every 15 minutes while the home
+screen is showing and stores the pictures downscaled, so the slideshow works
+offline too.
 
-## Göra den till hemskärm
+## Making it the home screen
 
-Google TV saknar inställning för att byta hemskärm. I stället fångar en
-tillgänglighetstjänst i appen Home-knappen och öppnar TV Home. Samma tjänst
-öppnar TV Home när tv:n startar, både vid kallstart och när den vaknar ur
-standby. Googles hemskärm finns kvar och kommer tillbaka om tjänsten stängs av.
+Google TV has no setting for changing the home screen. Instead, an accessibility
+service in the app catches the Home button and opens TV Home. The same service
+opens TV Home when the TV starts, both on a cold boot and when it wakes from
+standby. Google's home screen stays installed and comes back if the service is
+turned off.
 
-Engångssteg efter första installationen:
+One-time steps after the first install:
 
 ```
-# TCL blockerar appar som inte får autostarta (samma som "Autostart" i appen Guard)
+# TCL blocks apps that may not autostart (same as "Autostart" in the Guard app)
 adb shell appops set io.github.sunckist.tvhome AUTO_START allow
 
-# Slå på tjänsten (eller: Inställningar → Tillgänglighet → "TV Home – Home-knappen")
+# Turn on the service (or: Settings → Accessibility → "TV Home – Home-knappen")
 adb shell settings put secure enabled_accessibility_services io.github.sunckist.tvhome/io.github.sunckist.tvhome.home.HomeButtonService
 adb shell settings put secure accessibility_enabled 1
 ```
 
-Kommandot `settings put` ersätter listan över påslagna tillgänglighetstjänster.
-Har du andra tjänster påslagna, lägg till TV Home i listan i stället (separera med `:`).
+The `settings put` command replaces the list of enabled accessibility services.
+If you have other services enabled, add TV Home to the list instead (separated by `:`).
 
-Simulerade knapptryck (`adb shell input keyevent`) går inte via tjänsten, så testa
-Home-knappen med den riktiga fjärrkontrollen.
+Simulated key presses (`adb shell input keyevent`) don't go through the service, so
+test the Home button with the real remote.
